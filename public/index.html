@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#07131c">
+  <meta name="description" content="Neon Coast — explore a sunlit open-world coastal city.">
+  <title>Neon Coast</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"}}</script>
+</head>
+<body>
+  <div id="game"></div>
+  <div class="brand"><span class="dot"></span> NEON COAST <small>OPEN CITY</small></div>
+  <section class="mission" aria-live="polite"><div class="eyebrow">CURRENT OBJECTIVE</div><strong id="objective">Explore the coast</strong><span id="objective-detail">Find a car or visit the waterfront.</span></section>
+  <div class="hud">
+    <div class="stat"><span>MODE</span><b id="mode">ON FOOT</b></div>
+    <div class="stat"><span>SPEED</span><b id="speed">0</b><small> km/h</small></div>
+    <div class="stat"><span>ALERT</span><b id="alert">—</b></div>
+  </div>
+  <div class="help">WASD / ARROWS move · E enter/exit car · M start objective · SHIFT sprint</div>
+  <div class="mobile-controls"><button data-key="w">▲</button><div><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button data-action="vehicle">CAR</button></div>
+  <div id="loading">LOADING NEON COAST…</div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
