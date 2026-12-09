@@ -51,6 +51,10 @@ impl Game {
         }
     }
 
+    pub fn look(&mut self, delta: f32) {
+        self.heading += delta.clamp(-0.5, 0.5);
+    }
+
     pub fn toggle_vehicle(&mut self) {
         self.in_car = !self.in_car;
         self.speed = 0.0;
