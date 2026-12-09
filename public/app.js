@@ -45,6 +45,25 @@ const shell=new THREE.Mesh(new THREE.BoxGeometry(2.2,.75,4.1),mat(0xd84f55));she
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,1.9),mat(0x9fc4c8));cabin.position.set(0,1.55,-.15);car.add(cabin);
 for(const x of [-.85,.85])for(const z of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,12),mat(0x202428));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.45,z);car.add(wheel)}
 scene.add(avatar,car);car.visible=false;
+
+// Ambient pedestrians and simple traffic give the city life.
+const pedestrians=[];
+for(let i=0;i<18;i++){
+ const npc=new THREE.Group();
+ const shirt=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,3,7),mat([0x416b83,0xb66e52,0x647c55,0x8a6a9e,0xc1a36c][i%5]));
+ shirt.position.y=1.0;npc.add(shirt);
+ const face=new THREE.Mesh(new THREE.SphereGeometry(.23,8,7),mat(0xc58c69));face.position.y=1.65;npc.add(face);
+ npc.position.set((rand()-.5)*250,0,(rand()-.5)*250);npc.userData={angle:rand()*Math.PI*2,turnAt:0.8+rand()*2.5};scene.add(npc);pedestrians.push(npc);
+}
+const traffic=[];
+for(let i=0;i<8;i++){
+ const vehicle=new THREE.Group();
+ const paint=mat([0xe0b84f,0x4d8b9c,0xd66d60,0xd6d9d2][i%4]);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(1.8,.7,3.4),paint);base.position.y=.65;vehicle.add(base);
+ const glass=new THREE.Mesh(new THREE.BoxGeometry(1.35,.6,1.45),mat(0x8db5bd));glass.position.set(0,1.25,-.1);vehicle.add(glass);
+ vehicle.userData={axis:i%2,dir:i%4<2?1:-1,lane:i%2===0?-5:5,offset:(i*43)%340-170,pace:9+(i%3)*2};
+ scene.add(vehicle);traffic.push(vehicle);
+}
 const keys=new Set();
 let mouseLocked=false;
 const mouseHint=document.querySelector('#mouse-hint');
@@ -76,6 +95,21 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  let t=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
  if(keys.has('shift')&&!game.in_car)f*=1.5;
  game.update(f,t,dt);const x=game.x,z=game.z;
+ for(const npc of pedestrians){
+   npc.userData.turnAt-=dt;
+   if(npc.userData.turnAt<=0){npc.userData.angle+=(rand()-.5)*1.7;npc.userData.turnAt=1+rand()*3;}
+   npc.position.x+=Math.sin(npc.userData.angle)*1.25*dt;
+   npc.position.z+=Math.cos(npc.userData.angle)*1.25*dt;
+   if(Math.abs(npc.position.x)>165||Math.abs(npc.position.z)>165)npc.userData.angle+=Math.PI;
+   npc.rotation.y=npc.userData.angle;
+ }
+ for(const v of traffic){
+   v.userData.offset+=v.userData.dir*v.userData.pace*dt;
+   if(v.userData.offset>175)v.userData.offset=-175;
+   if(v.userData.offset< -175)v.userData.offset=175;
+   if(v.userData.axis===0){v.position.set(v.userData.offset,0,v.userData.lane);v.rotation.y=v.userData.dir>0?Math.PI/2:-Math.PI/2;}
+   else{v.position.set(v.userData.lane,0,v.userData.offset);v.rotation.y=v.userData.dir>0?0:Math.PI;}
+ }
  const target=game.in_car?car:avatar;target.visible=true;(game.in_car?avatar:car).visible=false;
  target.position.set(x,0,z);target.rotation.y=game.heading;
  const camTarget=new THREE.Vector3(x,2,z),behind=new THREE.Vector3(-Math.sin(game.heading)*10,7.2,-Math.cos(game.heading)*10);
@@ -86,6 +120,17 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  if(game.mission===0){objective.textContent='Explore the coast';detail.textContent='Press M to begin the waterfront run.'}
  else if(game.mission===1){objective.textContent='Waterfront run';detail.textContent='Reach the waterfront plaza at the far side of downtown.'}
  else{objective.textContent='Objective complete';detail.textContent='Press M to replay the city run.'}
+ renderer.render(scene,camera);
+ const map=document.querySelector('#minimap'),ctx=map.getContext('2d');
+ ctx.clearRect(0,0,180,180);ctx.fillStyle='#102a32';ctx.fillRect(0,0,180,180);
+ ctx.fillStyle='#53656a';ctx.fillRect(0,78,180,24);ctx.fillRect(78,0,24,180);
+ ctx.fillStyle='#d2c29b';
+ for(let gx=-140;gx<=140;gx+=38)for(let gz=-140;gz<=140;gz+=38){
+   if(Math.abs(gx)<20||Math.abs(gz)<20)continue;
+   const mx=90+gx*.42,mz=90+gz*.42;ctx.fillRect(mx-3,mz-3,6,6);
+ }
+ ctx.fillStyle='#e2b45a';for(const v of traffic){const mx=90+v.position.x*.42,mz=90+v.position.z*.42;ctx.fillRect(mx-2,mz-2,4,4)}
+ ctx.fillStyle='#5ce3c5';ctx.beginPath();ctx.arc(90+x*.42,90+z*.42,4,0,Math.PI*2);ctx.fill();
  renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
