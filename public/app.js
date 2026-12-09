@@ -46,6 +46,25 @@ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,1.9),mat(0x9fc4c8));ca
 for(const x of [-.85,.85])for(const z of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,12),mat(0x202428));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.45,z);car.add(wheel)}
 scene.add(avatar,car);car.visible=false;
 const keys=new Set();
+let mouseLocked=false;
+const mouseHint=document.querySelector('#mouse-hint');
+const canvas=renderer.domElement;
+function requestMouseCapture(){
+  if(!canvas.requestPointerLock || matchMedia('(pointer: coarse)').matches)return;
+  try { const result=canvas.requestPointerLock(); if(result?.catch)result.catch(()=>{}); } catch {}
+}
+canvas.addEventListener('click',requestMouseCapture);
+document.addEventListener('pointerlockchange',()=>{
+  mouseLocked=document.pointerLockElement===canvas;
+  mouseHint.classList.toggle('hidden',mouseLocked);
+  mouseHint.textContent=mouseLocked?'':'CLICK GAME TO CAPTURE MOUSE · ESC TO RELEASE';
+});
+document.addEventListener('pointerlockerror',()=>{
+  mouseHint.textContent='MOUSE CAPTURE UNAVAILABLE — USE A / D TO TURN';
+});
+document.addEventListener('mousemove',e=>{
+  if(mouseLocked)game.look(-e.movementX*0.0026);
+});
 addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='e')game.toggle_vehicle();if(e.key.toLowerCase()==='m')game.start_mission()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',()=>keys.add(k));for(const ev of ['pointerup','pointerleave','pointercancel'])btn.addEventListener(ev,()=>keys.delete(k))});
