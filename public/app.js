@@ -65,6 +65,27 @@ for(let i=0;i<8;i++){
  scene.add(vehicle);traffic.push(vehicle);
 }
 const keys=new Set();
+let isPlaying=false;
+const titleScreen=document.querySelector('#title-screen');
+const pauseScreen=document.querySelector('#pause-screen');
+const controlsPanel=document.querySelector('#menu-controls');
+const startButton=document.querySelector('#start-game');
+function beginGame(){
+  isPlaying=true;titleScreen.classList.add('hidden');pauseScreen.classList.add('hidden');
+  requestMouseCapture();
+}
+function pauseGame(){
+  if(!isPlaying)return;
+  isPlaying=false;pauseScreen.classList.remove('hidden');keys.clear();
+}
+startButton.addEventListener('click',beginGame);
+document.querySelector('#show-controls').addEventListener('click',()=>controlsPanel.classList.toggle('hidden'));
+document.querySelector('#resume-game').addEventListener('click',()=>{
+  pauseScreen.classList.add('hidden');isPlaying=true;requestMouseCapture();
+});
+document.querySelector('#main-menu').addEventListener('click',()=>{
+  pauseScreen.classList.add('hidden');titleScreen.classList.remove('hidden');isPlaying=false;game.toggle_vehicle && game.in_car && game.toggle_vehicle();
+});
 let mouseLocked=false;
 const mouseHint=document.querySelector('#mouse-hint');
 const canvas=renderer.domElement;
@@ -91,7 +112,7 @@ document.querySelector('[data-action="vehicle"]').addEventListener('click',()=>g
 const objective=document.querySelector('#objective'),detail=document.querySelector('#objective-detail');
 let last=performance.now();
 function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
- let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
+ if(!isPlaying){renderer.render(scene,camera);requestAnimationFrame(frame);return;}\n let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
  let t=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
  if(keys.has('shift')&&!game.in_car)f*=1.5;
  game.update(f,t,dt);const x=game.x,z=game.z;
