@@ -65,7 +65,7 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  document.querySelector('#speed').textContent=Math.round(Math.abs(game.speed)*3.6);
  document.querySelector('#alert').textContent=game.heat>.05?'★'.repeat(Math.max(1,Math.ceil(game.heat*3))):'—';
  if(game.mission===0){objective.textContent='Explore the coast';detail.textContent='Press M to begin the waterfront run.'}
- else if(game.mission===1){objective.textContent='Waterfront run';detail.textContent='Reach the central plaza near the starting point.'}
+ else if(game.mission===1){objective.textContent='Waterfront run';detail.textContent='Reach the waterfront plaza at the far side of downtown.'}
  else{objective.textContent='Objective complete';detail.textContent='Press M to replay the city run.'}
  renderer.render(scene,camera);requestAnimationFrame(frame);
 }
