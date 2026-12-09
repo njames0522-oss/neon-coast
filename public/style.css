@@ -4,3 +4,6 @@
 #mouse-hint.hidden{display:none}
 canvas{cursor:crosshair}
 @media(max-width:700px){#mouse-hint{top:auto;bottom:82px;width:max-content;max-width:90%;font-size:9px}}
+
+#minimap{position:fixed;left:22px;bottom:22px;width:150px;height:150px;border:2px solid #ffffff88;border-radius:8px;background:#102a32cc;box-shadow:0 5px 24px #0006;pointer-events:none}
+@media(max-width:700px){#minimap{width:92px;height:92px;left:12px;bottom:12px}.hud{bottom:112px}}
