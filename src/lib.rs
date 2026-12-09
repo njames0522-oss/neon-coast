@@ -47,7 +47,7 @@ impl Game {
 
         if self.mission == 1 {
             self.mission_progress += dt;
-            if self.x.hypot(self.z) < 9.0 { self.mission = 2; }
+            if (self.x - 60.0).hypot(self.z - 40.0) < 9.0 { self.mission = 2; }
         }
     }
 
