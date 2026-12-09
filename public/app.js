@@ -84,7 +84,7 @@ document.querySelector('#resume-game').addEventListener('click',()=>{
   pauseScreen.classList.add('hidden');isPlaying=true;requestMouseCapture();
 });
 document.querySelector('#main-menu').addEventListener('click',()=>{
-  pauseScreen.classList.add('hidden');titleScreen.classList.remove('hidden');isPlaying=false;game.toggle_vehicle && game.in_car && game.toggle_vehicle();
+  pauseScreen.classList.add('hidden');titleScreen.classList.remove('hidden');isPlaying=false;keys.clear();
 });
 let mouseLocked=false;
 const mouseHint=document.querySelector('#mouse-hint');
@@ -95,7 +95,9 @@ function requestMouseCapture(){
 }
 canvas.addEventListener('click',requestMouseCapture);
 document.addEventListener('pointerlockchange',()=>{
+  const wasLocked=mouseLocked;
   mouseLocked=document.pointerLockElement===canvas;
+  if(wasLocked&&!mouseLocked&&isPlaying)pauseGame();
   mouseHint.classList.toggle('hidden',mouseLocked);
   mouseHint.textContent=mouseLocked?'':'CLICK GAME TO CAPTURE MOUSE · ESC TO RELEASE';
 });
