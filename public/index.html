@@ -11,6 +11,34 @@
 </head>
 <body>
   <div id="game"></div>
+  <div id="title-screen" class="title-screen">
+    <div class="menu-card">
+      <div class="menu-kicker">WELCOME TO THE COAST</div>
+      <h1>NEON <span>COAST</span></h1>
+      <p class="menu-subtitle">A CITY THAT NEVER SLEEPS</p>
+      <div class="menu-rule"></div>
+      <button id="start-game" class="menu-primary">START GAME <span>→</span></button>
+      <button id="show-controls" class="menu-secondary">HOW TO PLAY</button>
+      <div id="menu-controls" class="menu-controls hidden">
+        <p><b>W A S D</b> — Move / drive</p>
+        <p><b>MOUSE</b> — Look around</p>
+        <p><b>E</b> — Enter / exit vehicle</p>
+        <p><b>M</b> — Start an objective</p>
+        <p><b>SHIFT</b> — Sprint on foot</p>
+        <p><b>ESC</b> — Pause / release mouse</p>
+      </div>
+      <div class="menu-footer">OPEN WORLD · COASTAL DISTRICT · 2026</div>
+    </div>
+  </div>
+  <div id="pause-screen" class="title-screen hidden">
+    <div class="menu-card">
+      <div class="menu-kicker">TAKE A BREATHER</div>
+      <h1>GAME <span>PAUSED</span></h1>
+      <button id="resume-game" class="menu-primary">RESUME <span>→</span></button>
+      <button id="main-menu" class="menu-secondary">MAIN MENU</button>
+      <div class="menu-footer">PRESS ESC TO RELEASE OR RECAPTURE THE MOUSE</div>
+    </div>
+  </div>
   <div class="brand"><span class="dot"></span> NEON COAST <small>OPEN CITY</small></div>
   <section class="mission" aria-live="polite"><div class="eyebrow">CURRENT OBJECTIVE</div><strong id="objective">Explore the coast</strong><span id="objective-detail">Find a car or visit the waterfront.</span></section>
   <div class="hud">
