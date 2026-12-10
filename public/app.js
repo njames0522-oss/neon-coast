@@ -141,6 +141,8 @@ const controlsPanel=document.querySelector('#menu-controls');
 const startButton=document.querySelector('#start-game');
 const settingsPanel=document.querySelector('#settings-panel');
 let settingsReturn='title';
+let mouseSensitivity=0.0026;
+let cameraDistance=11;
 function applyGraphics(){
  const quality=document.querySelector('#quality-setting').value;
  const scale=Number(document.querySelector('#resolution-setting').value);
@@ -160,6 +162,11 @@ function applyGraphics(){
  const fogNear=quality==='low'?35:quality==='medium'?90:155;
  const fogFar=quality==='low'?145:quality==='medium'?285:470;
  scene.fog=fogEnabled?new THREE.Fog(0x91c9d0,fogNear,fogFar):null;
+ camera.fov=Number(document.querySelector('#fov-setting').value);camera.updateProjectionMatrix();
+ mouseSensitivity=Number(document.querySelector('#sensitivity-setting').value);
+ cameraDistance=Number(document.querySelector('#camera-distance-setting').value);
+ document.querySelector('#minimap').classList.toggle('ui-hidden',document.querySelector('#minimap-setting').value==='hide');
+ document.querySelectorAll('.brand,.mission,.hud,.help').forEach(el=>el.classList.toggle('ui-hidden',document.querySelector('#hud-setting').value==='hide'));
  const note=document.querySelector('.settings-note');
  if(note)note.textContent=quality==='low'?'LOW: shorter view distance, simpler lighting and no distant scenery for smoother play.':quality==='high'?'HIGH: longest view distance, layered islands and clouds, sharper shadows and brighter lighting.':'MEDIUM: balanced view distance, distant coastal islands and balanced shadows.';
 }
@@ -167,7 +174,7 @@ function openSettings(from){settingsReturn=from;titleScreen.classList.add('hidde
 document.querySelector('#open-settings').addEventListener('click',()=>openSettings('title'));
 document.querySelector('#open-settings-pause').addEventListener('click',()=>openSettings('pause'));
 document.querySelector('#close-settings').addEventListener('click',()=>{settingsPanel.classList.add('hidden');(settingsReturn==='pause'?pauseScreen:titleScreen).classList.remove('hidden');});
-for(const id of ['quality-setting','resolution-setting','shadow-setting','fog-setting'])document.querySelector('#'+id).addEventListener('change',applyGraphics);
+for(const id of ['quality-setting','resolution-setting','shadow-setting','fog-setting','fov-setting','sensitivity-setting','invert-y-setting','camera-distance-setting','minimap-setting','hud-setting'])document.querySelector('#'+id).addEventListener('change',applyGraphics);
 applyGraphics();
 function beginGame(){
   isPlaying=true;titleScreen.classList.add('hidden');pauseScreen.classList.add('hidden');
@@ -205,7 +212,7 @@ document.addEventListener('pointerlockerror',()=>{
   mouseHint.textContent='MOUSE CAPTURE UNAVAILABLE — USE A / D TO TURN';
 });
 document.addEventListener('mousemove',e=>{
-  if(mouseLocked){game.look(-e.movementX*0.0026);cameraPitch=Math.max(-0.18,Math.min(1.0,cameraPitch+e.movementY*0.0026));}
+  if(mouseLocked){game.look(-e.movementX*mouseSensitivity);const verticalSign=document.querySelector('#invert-y-setting').value==='invert'?-1:1;cameraPitch=Math.max(-0.18,Math.min(1.0,cameraPitch+e.movementY*mouseSensitivity*verticalSign));}
 });
 addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='e')game.toggle_vehicle();if(e.key.toLowerCase()==='m')game.start_mission()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -236,7 +243,7 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  }
  const target=game.in_car?car:avatar;target.visible=true;(game.in_car?avatar:car).visible=false;
  target.position.set(x,0,z);target.rotation.y=game.heading;
- const camTarget=new THREE.Vector3(x,2.1,z),horizontal=Math.cos(cameraPitch)*11,behind=new THREE.Vector3(-Math.sin(game.heading)*horizontal,Math.sin(cameraPitch)*11,-Math.cos(game.heading)*horizontal);
+ const camTarget=new THREE.Vector3(x,2.1,z),horizontal=Math.cos(cameraPitch)*cameraDistance,behind=new THREE.Vector3(-Math.sin(game.heading)*horizontal,Math.sin(cameraPitch)*cameraDistance,-Math.cos(game.heading)*horizontal);
  camera.position.lerp(camTarget.clone().add(behind),1-Math.pow(.001,dt));camera.lookAt(camTarget);
  document.querySelector('#mode').textContent=game.in_car?'DRIVING':'ON FOOT';
  document.querySelector('#speed').textContent=Math.round(Math.abs(game.speed)*3.6);
