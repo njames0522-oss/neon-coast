@@ -2,7 +2,12 @@ import * as THREE from 'three';
 import init, { Game } from './pkg/neon_coast.js';
 
 const loading = document.querySelector('#loading');
-await init();
+try { await init(); } catch (error) {
+  console.error('Neon Coast could not start:', error);
+  loading.textContent = 'GAME ENGINE FAILED TO LOAD — REFRESH THE PAGE OR CHECK GITHUB ACTIONS';
+  loading.style.padding = '24px'; loading.style.textAlign = 'center';
+  throw error;
+}
 const game = new Game();
 
 const scene = new THREE.Scene();
@@ -10,7 +15,8 @@ scene.background = new THREE.Color(0x91c9d0);
 scene.fog = new THREE.Fog(0x91c9d0, 95, 270);
 const camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, .1, 500);
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+let resolutionScale=1;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -107,6 +113,27 @@ const titleScreen=document.querySelector('#title-screen');
 const pauseScreen=document.querySelector('#pause-screen');
 const controlsPanel=document.querySelector('#menu-controls');
 const startButton=document.querySelector('#start-game');
+const settingsPanel=document.querySelector('#settings-panel');
+let settingsReturn='title';
+function applyGraphics(){
+ const quality=document.querySelector('#quality-setting').value;
+ const scale=Number(document.querySelector('#resolution-setting').value);
+ const shadows=document.querySelector('#shadow-setting').value==='on';
+ const fogEnabled=document.querySelector('#fog-setting').value==='on';
+ const pixelCap=quality==='low'?1:quality==='high'?2:1.5;
+ resolutionScale=scale;
+ renderer.setPixelRatio(Math.min(devicePixelRatio*resolutionScale,pixelCap));
+ renderer.shadowMap.enabled=shadows && quality!=='low';
+ sun.castShadow=renderer.shadowMap.enabled;
+ sun.shadow.mapSize.set(quality==='high'?2048:1024,quality==='high'?2048:1024);
+ scene.fog=fogEnabled?new THREE.Fog(0x91c9d0,quality==='low'?75:95,quality==='high'?340:270):null;
+}
+function openSettings(from){settingsReturn=from;titleScreen.classList.add('hidden');pauseScreen.classList.add('hidden');settingsPanel.classList.remove('hidden');}
+document.querySelector('#open-settings').addEventListener('click',()=>openSettings('title'));
+document.querySelector('#open-settings-pause').addEventListener('click',()=>openSettings('pause'));
+document.querySelector('#close-settings').addEventListener('click',()=>{settingsPanel.classList.add('hidden');(settingsReturn==='pause'?pauseScreen:titleScreen).classList.remove('hidden');});
+for(const id of ['quality-setting','resolution-setting','shadow-setting','fog-setting'])document.querySelector('#'+id).addEventListener('change',applyGraphics);
+applyGraphics();
 function beginGame(){
   isPlaying=true;titleScreen.classList.add('hidden');pauseScreen.classList.add('hidden');
   requestMouseCapture();
