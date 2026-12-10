@@ -62,7 +62,24 @@ for(let i=0;i<18;i++){
 scene.add(mediumScenery,highScenery);
 function slab(w,d,x,z,color,y=.02){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),mat(color));m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m}
 slab(380,24,0,0,0x343e43,.0);slab(24,380,0,0,0x343e43,.0);
-for(let i=-160;i<=160;i+=20){slab(8,8,i,0,0xe7d7a4,.09);slab(8,8,0,i,0xe7d7a4,.09)}
+// Raised concrete sidewalks, pale curb edges, and painted lane markings.
+const sidewalkMat=mat(0xb8b5a7,.96),curbMat=mat(0xd6d0bd,.9),lineMat=mat(0xe8e3d2,.9),centerLineMat=mat(0xe5c45d,.85);
+function surface(w,h,d,x,y,z,material){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh;}
+for(const side of [-1,1]){
+ surface(380,.22,4,0,.10,side*15,sidewalkMat);
+ surface(4,.22,380,side*15,.10,0,sidewalkMat);
+ surface(380,.18,.22,0,.13,side*12.9,curbMat);
+ surface(.22,.18,380,side*12.9,.13,0,curbMat);
+}
+// Dashed yellow center lines and white lane-edge guides.
+for(let p=-178;p<=178;p+=12){
+ surface(5,.025,.16,p,.075,0,centerLineMat);
+ surface(.16,.025,5,0,.075,p,centerLineMat);
+}
+for(const side of [-1,1]){
+ surface(380,.025,.12,0,.075,side*10.5,lineMat);
+ surface(.12,.025,380,side*10.5,.075,0,lineMat);
+}
 let seed=90210;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 for(let gx=-8;gx<=8;gx++)for(let gz=-8;gz<=8;gz++){
  if(Math.abs(gx)<=1||Math.abs(gz)<=1)continue;
@@ -83,6 +100,10 @@ for(let gx=-8;gx<=8;gx++)for(let gz=-8;gz<=8;gz++){
    pane2.position.set(x+w/2+.035,wy,z-d/2+1.25+col*((d-2.5)/Math.max(1,columns-1)));scene.add(pane2);
  }
  const belt=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.16,d+.12),trimMat);belt.position.set(x,Math.max(2.8,h*.55),z);scene.add(belt);
+ // Small rooftop service equipment breaks up the repeated roof silhouettes.
+ const roofUnit=new THREE.Mesh(new THREE.BoxGeometry(1.35,.8,1.1),mat(0x777e7c,.92));
+ roofUnit.position.set(x+(rand()-.5)*w*.45,h+.68,z+(rand()-.5)*d*.45);roofUnit.castShadow=true;scene.add(roofUnit);
+ if(rand()>.55){const aerial=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.2,6),lampMat);aerial.position.set(x+w*.28,h+1.35,z-d*.25);scene.add(aerial);}
 }
 for(let i=0;i<70;i++){const x=(rand()-.5)*330,z=(rand()-.5)*330;if(Math.abs(x)<20&&Math.abs(z)<20)continue;
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,4,7),mat(0x8a6545));trunk.position.set(x,2,z);scene.add(trunk);
@@ -128,9 +149,16 @@ for(let i=0;i<8;i++){
  const paint=mat([0xe0b84f,0x4d8b9c,0xd66d60,0xd6d9d2][i%4]);
  const base=new THREE.Mesh(new THREE.BoxGeometry(1.8,.7,3.4),paint);base.position.y=.65;vehicle.add(base);
  const glass=new THREE.Mesh(new THREE.BoxGeometry(1.35,.6,1.45),mat(0x8db5bd,.22,{metalness:.15}));glass.position.set(0,1.25,-.1);vehicle.add(glass);
- for(const wx of [-.72,.72])for(const wz of [-1.12,1.12]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.18,14),mat(0x202428));tire.rotation.z=Math.PI/2;tire.position.set(wx,.38,wz);vehicle.add(tire);}
+ const wheels=[];
+ for(const wx of [-.72,.72])for(const wz of [-1.12,1.12]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.18,14),mat(0x202428));tire.rotation.z=Math.PI/2;tire.position.set(wx,.38,wz);vehicle.add(tire);wheels.push(tire);}
+ const headlightMat=mat(0xfff1c9,.3,{emissive:0xffd98b,emissiveIntensity:.8});
+ const tailMat=mat(0xb52f35,.35,{emissive:0x9d1820,emissiveIntensity:.45});
+ for(const side of [-1,1]){
+   const headlamp=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.08),headlightMat);headlamp.position.set(side*.58,.83,-1.72);vehicle.add(headlamp);
+   const tailLamp=new THREE.Mesh(new THREE.BoxGeometry(.32,.2,.08),tailMat);tailLamp.position.set(side*.58,.78,1.72);vehicle.add(tailLamp);
+ }
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(1.88,.18,.12),lampMat);bumper.position.set(0,.52,1.72);vehicle.add(bumper);
- vehicle.userData={axis:i%2,dir:i%4<2?1:-1,lane:i%2===0?-5:5,offset:(i*43)%340-170,pace:9+(i%3)*2};
+ vehicle.userData={axis:i%2,dir:i%4<2?1:-1,lane:i%2===0?-5:5,offset:(i*43)%340-170,pace:9+(i%3)*2,wheels};
  scene.add(vehicle);traffic.push(vehicle);
 }
 const keys=new Set();
@@ -235,6 +263,7 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
    npc.rotation.y=npc.userData.angle;
  }
  for(const v of traffic){
+   for(const wheel of v.userData.wheels)wheel.rotation.x+=v.userData.dir*v.userData.pace*dt/.32;
    v.userData.offset+=v.userData.dir*v.userData.pace*dt;
    if(v.userData.offset>175)v.userData.offset=-175;
    if(v.userData.offset< -175)v.userData.offset=175;
