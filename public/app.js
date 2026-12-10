@@ -103,7 +103,7 @@ for(let gx=-8;gx<=8;gx++)for(let gz=-8;gz<=8;gz++){
  // Small rooftop service equipment breaks up the repeated roof silhouettes.
  const roofUnit=new THREE.Mesh(new THREE.BoxGeometry(1.35,.8,1.1),mat(0x777e7c,.92));
  roofUnit.position.set(x+(rand()-.5)*w*.45,h+.68,z+(rand()-.5)*d*.45);roofUnit.castShadow=true;scene.add(roofUnit);
- if(rand()>.55){const aerial=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.2,6),lampMat);aerial.position.set(x+w*.28,h+1.35,z-d*.25);scene.add(aerial);}
+ if(rand()>.55){const aerial=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.2,6),mat(0x263238,.45,{metalness:.55}));aerial.position.set(x+w*.28,h+1.35,z-d*.25);scene.add(aerial);}
 }
 for(let i=0;i<70;i++){const x=(rand()-.5)*330,z=(rand()-.5)*330;if(Math.abs(x)<20&&Math.abs(z)<20)continue;
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,4,7),mat(0x8a6545));trunk.position.set(x,2,z);scene.add(trunk);
