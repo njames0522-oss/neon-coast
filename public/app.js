@@ -216,7 +216,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  if(!isPlaying){renderer.render(scene,camera);requestAnimationFrame(frame);return;}
  let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
- let t=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
+ let t=(keys.has('a')||keys.has('arrowleft')?1:0)-(keys.has('d')||keys.has('arrowright')?1:0);
  if(keys.has('shift')&&!game.in_car)f*=1.5;
  game.update(f,t,dt);const x=game.x,z=game.z;
  for(const npc of pedestrians){
