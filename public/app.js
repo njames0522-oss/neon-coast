@@ -81,11 +81,13 @@ for(const side of [-1,1]){
  surface(.12,.025,380,side*10.5,.075,0,lineMat);
 }
 let seed=90210;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const buildingBounds=[];
 for(let gx=-8;gx<=8;gx++)for(let gz=-8;gz<=8;gz++){
  if(Math.abs(gx)<=1||Math.abs(gz)<=1)continue;
  const x=gx*19+(rand()-.5)*3,z=gz*19+(rand()-.5)*3;if(Math.abs(x)>175||Math.abs(z)>175)continue;
  const w=8+rand()*6,d=8+rand()*6,h=7+rand()*33,colors=[0xd9b58d,0xc8d4cf,0xd68b72,0x8aa9ad,0xe2d7b9,0x9c9caa];
  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(colors[Math.floor(rand()*colors.length)]));b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+ buildingBounds.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.35,d+.2),mat(0xeee0c4));roof.position.set(x,h+.12,z);scene.add(roof);
  // Repeating inset windows and facade trim make each block read as a real building.
  const floors=Math.max(2,Math.floor(h/4.2));
@@ -271,7 +273,8 @@ document.addEventListener('pointerlockerror',()=>{
 document.addEventListener('mousemove',e=>{
   if(mouseLocked){game.look(-e.movementX*mouseSensitivity);const verticalSign=document.querySelector('#invert-y-setting').value==='invert'?-1:1;cameraPitch=Math.max(-0.18,Math.min(1.0,cameraPitch+e.movementY*mouseSensitivity*verticalSign));}
 });
-addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='e')game.toggle_vehicle();if(e.key.toLowerCase()==='m')game.start_mission()});
+let jumpVelocity=0,jumpHeight=0;
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys.add(key);if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();if(key===' '&&isPlaying&&!game.in_car&&jumpHeight<=0.001)jumpVelocity=7.5;if(key==='e')game.toggle_vehicle();if(key==='m')game.start_mission()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',()=>keys.add(k));for(const ev of ['pointerup','pointerleave','pointercancel'])btn.addEventListener(ev,()=>keys.delete(k))});
 document.querySelector('[data-action="vehicle"]').addEventListener('click',()=>game.toggle_vehicle());
@@ -282,7 +285,18 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
  let t=(keys.has('a')||keys.has('arrowleft')?1:0)-(keys.has('d')||keys.has('arrowright')?1:0);
  if(keys.has('shift')&&!game.in_car)f*=1.5;
- game.update(f,t,dt);const x=game.x,z=game.z;
+ const oldX=game.x,oldZ=game.z;
+ game.update(f,t,dt);
+ const radius=game.in_car?1.35:.62;
+ const blocked=(px,pz)=>buildingBounds.some(b=>px+radius>b.minX&&px-radius<b.maxX&&pz+radius>b.minZ&&pz-radius<b.maxZ);
+ if(blocked(game.x,game.z)){
+   const canX=!blocked(game.x,oldZ),canZ=!blocked(oldX,game.z);
+   if(canX||canZ)game.set_position(canX?game.x:oldX,canZ?game.z:oldZ);
+   else game.set_position(oldX,oldZ);
+   game.stop();
+ }
+ if(!game.in_car){jumpVelocity-=19*dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);if(jumpHeight===0)jumpVelocity=0;}else{jumpHeight=0;jumpVelocity=0;}
+ const x=game.x,z=game.z;
  const walking=!game.in_car&&Math.abs(f)>.01;
  const walkPhase=now*.009*(Math.abs(f)>0?Math.sign(f):1);
  const stride=walking?Math.sin(walkPhase)*.48:0;
@@ -309,7 +323,7 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
    else{v.position.set(v.userData.lane,0,v.userData.offset);v.rotation.y=v.userData.dir>0?0:Math.PI;}
  }
  const target=game.in_car?car:avatar;target.visible=true;(game.in_car?avatar:car).visible=false;
- target.position.set(x,0,z);target.rotation.y=game.heading;
+ target.position.set(x,jumpHeight,z);target.rotation.y=game.heading;
  const camTarget=new THREE.Vector3(x,2.1,z),horizontal=Math.cos(cameraPitch)*cameraDistance,behind=new THREE.Vector3(-Math.sin(game.heading)*horizontal,Math.sin(cameraPitch)*cameraDistance,-Math.cos(game.heading)*horizontal);
  camera.position.lerp(camTarget.clone().add(behind),1-Math.pow(.001,dt));camera.lookAt(camTarget);
  document.querySelector('#mode').textContent=game.in_car?'DRIVING':'ON FOOT';
