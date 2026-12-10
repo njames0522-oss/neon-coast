@@ -55,6 +55,15 @@ impl Game {
         self.heading += delta.clamp(-0.5, 0.5);
     }
 
+    pub fn set_position(&mut self, x: f32, z: f32) {
+        self.x = x.clamp(-WORLD_LIMIT, WORLD_LIMIT);
+        self.z = z.clamp(-WORLD_LIMIT, WORLD_LIMIT);
+    }
+
+    pub fn stop(&mut self) {
+        self.speed = 0.0;
+    }
+
     pub fn toggle_vehicle(&mut self) {
         self.in_car = !self.in_car;
         self.speed = 0.0;
