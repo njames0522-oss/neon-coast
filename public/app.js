@@ -274,10 +274,12 @@ document.addEventListener('mousemove',e=>{
   if(mouseLocked){game.look(-e.movementX*mouseSensitivity);const verticalSign=document.querySelector('#invert-y-setting').value==='invert'?-1:1;cameraPitch=Math.max(-0.18,Math.min(1.0,cameraPitch+e.movementY*mouseSensitivity*verticalSign));}
 });
 let jumpVelocity=0,jumpHeight=0;
-addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys.add(key);if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();if(key===' '&&isPlaying&&!game.in_car&&jumpHeight<=0.001)jumpVelocity=7.5;if(key==='e')game.toggle_vehicle();if(key==='m')game.start_mission()});
+function tryJump(){if(isPlaying&&!game.in_car&&jumpHeight<=0.001&&jumpVelocity<=0)jumpVelocity=8.2;}
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys.add(key);if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();if(key===' '||key==='j')tryJump();if(key==='e')game.toggle_vehicle();if(key==='m')game.start_mission()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',()=>keys.add(k));for(const ev of ['pointerup','pointerleave','pointercancel'])btn.addEventListener(ev,()=>keys.delete(k))});
 document.querySelector('[data-action="vehicle"]').addEventListener('click',()=>game.toggle_vehicle());
+document.querySelector('[data-action="jump"]').addEventListener('click',tryJump);
 const objective=document.querySelector('#objective'),detail=document.querySelector('#objective-detail');
 let last=performance.now();
 function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
@@ -287,15 +289,21 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  if(keys.has('shift')&&!game.in_car)f*=1.5;
  const oldX=game.x,oldZ=game.z;
  game.update(f,t,dt);
+ const proposedX=game.x,proposedZ=game.z;
  const radius=game.in_car?1.35:.62;
  const blocked=(px,pz)=>buildingBounds.some(b=>px+radius>b.minX&&px-radius<b.maxX&&pz+radius>b.minZ&&pz-radius<b.maxZ);
- if(blocked(game.x,game.z)){
-   const canX=!blocked(game.x,oldZ),canZ=!blocked(oldX,game.z);
-   if(canX||canZ)game.set_position(canX?game.x:oldX,canZ?game.z:oldZ);
-   else game.set_position(oldX,oldZ);
-   game.stop();
- }
- if(!game.in_car){jumpVelocity-=19*dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);if(jumpHeight===0)jumpVelocity=0;}else{jumpHeight=0;jumpVelocity=0;}
+ // Resolve one axis at a time, rechecking the combined position to prevent diagonal corner clipping.
+ let resolvedX=oldX,resolvedZ=oldZ,collided=false;
+ if(!blocked(proposedX,oldZ))resolvedX=proposedX;else collided=true;
+ if(!blocked(resolvedX,proposedZ))resolvedZ=proposedZ;else collided=true;
+ if(collided){game.set_position(resolvedX,resolvedZ);game.stop();}
+ if(!game.in_car){
+   if(jumpVelocity!==0||jumpHeight>0){
+     jumpVelocity-=20*dt;
+     jumpHeight+=jumpVelocity*dt;
+     if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;}
+   }
+ }else{jumpHeight=0;jumpVelocity=0;}
  const x=game.x,z=game.z;
  const walking=!game.in_car&&Math.abs(f)>.01;
  const walkPhase=now*.009*(Math.abs(f)>0?Math.sign(f):1);
