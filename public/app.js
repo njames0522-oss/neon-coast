@@ -151,6 +151,7 @@ document.querySelector('#main-menu').addEventListener('click',()=>{
   pauseScreen.classList.add('hidden');titleScreen.classList.remove('hidden');isPlaying=false;keys.clear();
 });
 let mouseLocked=false;
+let cameraPitch=0.42;
 const mouseHint=document.querySelector('#mouse-hint');
 const canvas=renderer.domElement;
 function requestMouseCapture(){
@@ -169,7 +170,7 @@ document.addEventListener('pointerlockerror',()=>{
   mouseHint.textContent='MOUSE CAPTURE UNAVAILABLE — USE A / D TO TURN';
 });
 document.addEventListener('mousemove',e=>{
-  if(mouseLocked)game.look(-e.movementX*0.0026);
+  if(mouseLocked){game.look(-e.movementX*0.0026);cameraPitch=Math.max(-0.18,Math.min(1.0,cameraPitch+e.movementY*0.0026));}
 });
 addEventListener('keydown',e=>{keys.add(e.key.toLowerCase());if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='e')game.toggle_vehicle();if(e.key.toLowerCase()==='m')game.start_mission()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -200,7 +201,7 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  }
  const target=game.in_car?car:avatar;target.visible=true;(game.in_car?avatar:car).visible=false;
  target.position.set(x,0,z);target.rotation.y=game.heading;
- const camTarget=new THREE.Vector3(x,2.1,z),behind=new THREE.Vector3(-Math.sin(game.heading)*11,7.0,-Math.cos(game.heading)*11);
+ const camTarget=new THREE.Vector3(x,2.1,z),horizontal=Math.cos(cameraPitch)*11,behind=new THREE.Vector3(-Math.sin(game.heading)*horizontal,Math.sin(cameraPitch)*11,-Math.cos(game.heading)*horizontal);
  camera.position.lerp(camTarget.clone().add(behind),1-Math.pow(.001,dt));camera.lookAt(camTarget);
  document.querySelector('#mode').textContent=game.in_car?'DRIVING':'ON FOOT';
  document.querySelector('#speed').textContent=Math.round(Math.abs(game.speed)*3.6);
