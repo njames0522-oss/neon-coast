@@ -125,9 +125,38 @@ for(let i=-8;i<=8;i++){
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.1,.025,5.5),stripeMat);stripe.position.set(i*1.8,.09,13.5);scene.add(stripe);
  const stripe2=new THREE.Mesh(new THREE.BoxGeometry(5.5,.025,1.1),stripeMat);stripe2.position.set(13.5,.09,i*1.8);scene.add(stripe2);
 }
+// A complete stylized human character with separate limbs and a readable face.
 const avatar=new THREE.Group();
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),mat(0x263e59));body.position.y=1.25;body.castShadow=true;avatar.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),mat(0xc98f68));head.position.y=2.05;avatar.add(head);
+const skinMat=mat(0xc98f68,.9),shirtMat=mat(0x263e59,.82),pantsMat=mat(0x303b49,.92);
+const shoeMat=mat(0x20272d,.8),hairMat=mat(0x292321,.95),eyeMat=mat(0x171b20,.55);
+function capsulePart(parent,radius,length,material,x,y,z){
+ const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,5,10),material);
+ mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+const torso=capsulePart(avatar,.39,.56,shirtMat,0,1.28,0);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.22,10),skinMat);neck.position.y=1.76;avatar.add(neck);
+const headGroup=new THREE.Group();headGroup.position.set(0,2.02,0);avatar.add(headGroup);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.29,18,14),skinMat);head.scale.set(.88,1.08,.9);head.castShadow=true;headGroup.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.295,16,10,0,Math.PI*2,0,Math.PI*.52),hairMat);hair.position.y=.075;hair.scale.set(.91,1.02,.94);headGroup.add(hair);
+for(const side of [-1,1]){
+ const ear=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),skinMat);ear.position.set(side*.265,-.015,0);headGroup.add(ear);
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,8,8),eyeMat);eye.position.set(side*.09,.035,.251);headGroup.add(eye);
+}
+const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),skinMat);nose.position.set(0,-.045,.27);headGroup.add(nose);
+const armPivots=[],legPivots=[];
+for(const side of [-1,1]){
+ const shoulder=new THREE.Group();shoulder.position.set(side*.48,1.56,0);avatar.add(shoulder);armPivots.push(shoulder);
+ capsulePart(shoulder,.145,.38,shirtMat,0,-.27,0);
+ const elbow=new THREE.Group();elbow.position.y=-.52;shoulder.add(elbow);
+ capsulePart(elbow,.115,.32,skinMat,0,-.23,0);
+ const hand=new THREE.Mesh(new THREE.SphereGeometry(.12,9,8),skinMat);hand.position.y=-.48;elbow.add(hand);
+ const hip=new THREE.Group();hip.position.set(side*.205,.91,0);avatar.add(hip);legPivots.push(hip);
+ capsulePart(hip,.19,.43,pantsMat,0,-.28,0);
+ const knee=new THREE.Group();knee.position.y=-.53;hip.add(knee);
+ capsulePart(knee,.145,.34,pantsMat,0,-.22,0);
+ const shoe=new THREE.Mesh(new THREE.BoxGeometry(.29,.16,.43),shoeMat);shoe.position.set(0,-.48,.075);shoe.castShadow=true;knee.add(shoe);
+}
+const belt=new THREE.Mesh(new THREE.CylinderGeometry(.29,.31,.12,12),mat(0x222b33,.8));belt.position.y=.91;avatar.add(belt);
 const car=new THREE.Group();
 const shell=new THREE.Mesh(new THREE.BoxGeometry(2.2,.75,4.1),mat(0xd84f55));shell.position.y=.85;shell.castShadow=true;car.add(shell);
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.75,1.9),mat(0x9fc4c8));cabin.position.set(0,1.55,-.15);car.add(cabin);
@@ -254,6 +283,15 @@ function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  let t=(keys.has('a')||keys.has('arrowleft')?1:0)-(keys.has('d')||keys.has('arrowright')?1:0);
  if(keys.has('shift')&&!game.in_car)f*=1.5;
  game.update(f,t,dt);const x=game.x,z=game.z;
+ const walking=!game.in_car&&Math.abs(f)>.01;
+ const walkPhase=now*.009*(Math.abs(f)>0?Math.sign(f):1);
+ const stride=walking?Math.sin(walkPhase)*.48:0;
+ for(let i=0;i<2;i++){
+   armPivots[i].rotation.x=walking?-stride*(i===0?1:-1)*.85:0;
+   legPivots[i].rotation.x=walking?stride*(i===0?-1:1):0;
+ }
+ torso.rotation.z=walking?Math.sin(walkPhase*2)*.025:0;
+ headGroup.rotation.y=mouseLocked?0:Math.sin(now*.0007)*.035;
  for(const npc of pedestrians){
    npc.userData.turnAt-=dt;
    if(npc.userData.turnAt<=0){npc.userData.angle+=(rand()-.5)*1.7;npc.userData.turnAt=1+rand()*3;}
