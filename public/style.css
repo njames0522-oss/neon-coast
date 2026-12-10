@@ -33,3 +33,5 @@ canvas{cursor:crosshair}
 #mouse-hint{z-index:4}
 .mission{box-shadow:0 8px 30px #0003}
 .stat{box-shadow:0 5px 18px #0003}
+
+.settings-card{text-align:left}.settings-card h1{text-align:center;font-size:clamp(27px,6vw,40px);margin-bottom:24px}.setting-row{display:flex;flex-direction:column;gap:7px;margin:13px 0;color:#a9c8c8;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.setting-row select{width:100%;padding:12px;border-radius:6px;border:1px solid #ffffff30;background:#102c35;color:#f1ffff;font:inherit;letter-spacing:normal;text-transform:none;outline:none}.settings-note{font-size:10px;line-height:1.5;color:#78989a;text-align:center;margin:15px 0 0}
