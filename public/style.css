@@ -26,3 +26,10 @@ canvas{cursor:crosshair}
 .menu-controls.hidden{display:none}
 .menu-footer{margin-top:24px;color:#66878a;font-size:8px;letter-spacing:.18em}
 @media(max-width:600px){.menu-card{padding:30px 22px 20px}}
+
+/* More cinematic presentation and clearer in-world interface. */
+#game canvas{display:block;outline:none}
+.brand,.mission,.hud,.help,#minimap{z-index:3}
+#mouse-hint{z-index:4}
+.mission{box-shadow:0 8px 30px #0003}
+.stat{box-shadow:0 5px 18px #0003}
