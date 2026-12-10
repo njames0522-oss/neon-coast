@@ -19,6 +19,7 @@
       <div class="menu-rule"></div>
       <button id="start-game" class="menu-primary">START GAME <span>→</span></button>
       <button id="show-controls" class="menu-secondary">HOW TO PLAY</button>
+      <button id="open-settings" class="menu-secondary">SETTINGS</button>
       <div id="menu-controls" class="menu-controls hidden">
         <p><b>W A S D</b> — Move / drive</p>
         <p><b>MOUSE</b> — Look around</p>
@@ -36,9 +37,21 @@
       <h1>GAME <span>PAUSED</span></h1>
       <button id="resume-game" class="menu-primary">RESUME <span>→</span></button>
       <button id="main-menu" class="menu-secondary">MAIN MENU</button>
+      <button id="open-settings-pause" class="menu-secondary">SETTINGS</button>
       <div class="menu-footer">PRESS ESC TO RELEASE OR RECAPTURE THE MOUSE</div>
     </div>
   </div>
+  <section id="settings-panel" class="title-screen hidden" aria-label="Graphics settings">
+    <div class="menu-card settings-card">
+      <div class="menu-kicker">TUNE YOUR EXPERIENCE</div><h1>GAME <span>SETTINGS</span></h1>
+      <label class="setting-row">Graphics quality <select id="quality-setting"><option value="low">Low — smoother performance</option><option value="medium" selected>Medium — balanced</option><option value="high">High — best visuals</option></select></label>
+      <label class="setting-row">Resolution scale <select id="resolution-setting"><option value="0.65">65% — performance</option><option value="0.85">85%</option><option value="1" selected>100% — native</option><option value="1.25">125% — sharp</option></select></label>
+      <label class="setting-row">Shadows <select id="shadow-setting"><option value="off">Off</option><option value="on" selected>On</option></select></label>
+      <label class="setting-row">Distance fog <select id="fog-setting"><option value="off">Off</option><option value="on" selected>On</option></select></label>
+      <button id="close-settings" class="menu-primary">DONE</button>
+      <p class="settings-note">Changes apply immediately. High settings may reduce performance on older devices.</p>
+    </div>
+  </section>
   <div class="brand"><span class="dot"></span> NEON COAST <small>OPEN CITY</small></div>
   <section class="mission" aria-live="polite"><div class="eyebrow">CURRENT OBJECTIVE</div><strong id="objective">Explore the coast</strong><span id="objective-detail">Find a car or visit the waterfront.</span></section>
   <div class="hud">
