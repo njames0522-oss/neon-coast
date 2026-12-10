@@ -34,6 +34,32 @@ const darkWindowMat=mat(0x263c43,.35,{metalness:.12});
 const trimMat=mat(0xe8d9bd,.72);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(440,440),mat(0x4b987b));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
 const ocean=new THREE.Mesh(new THREE.PlaneGeometry(900,900),mat(0x287d99));ocean.rotation.x=-Math.PI/2;ocean.position.y=-.5;scene.add(ocean);
+
+// Layered coastal scenery gives the horizon real distance and scale.
+const mediumScenery=new THREE.Group();
+const highScenery=new THREE.Group();
+function addIsland(x,z,sx,sy,sz,color){
+  const land=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),mat(color,.98));
+  land.scale.set(sx,sy,sz);land.position.set(x,sy*.55-0.4,z);mediumScenery.add(land);
+  const ridge=new THREE.Mesh(new THREE.ConeGeometry(sy*.9,sy*2.1,9),mat(0x526e68,.98));
+  ridge.position.set(x+sx*.25,sy*.82,z);ridge.scale.z=sz/Math.max(sy*.9,1);mediumScenery.add(ridge);
+}
+addIsland(-265,-175,62,22,38,0x668b82);
+addIsland(275,-80,78,28,46,0x66877c);
+addIsland(-245,145,54,19,34,0x78958a);
+addIsland(250,190,68,24,42,0x607f78);
+for(let i=0;i<18;i++){
+  const cloud=new THREE.Group();
+  const cx=(i%6-2.5)*105+(Math.floor(i/6)%2)*30;
+  const cz=(Math.floor(i/6)-1)*115-80;
+  for(let j=0;j<4;j++){
+    const puff=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial({color:0xf0f5ef,transparent:true,opacity:.32,depthWrite:false}));
+    puff.scale.set(8+((i+j)%3)*3,2.8,5+((i*2+j)%3)*2);puff.position.set((j-1.5)*7,(j%2)*1.5,Math.sin(j)*4);cloud.add(puff);
+  }
+  cloud.position.set(cx,58+(i%3)*8,cz);highScenery.add(cloud);
+}
+// Subtle coastal haze and distant cloud layers are quality-controlled below.
+scene.add(mediumScenery,highScenery);
 function slab(w,d,x,z,color,y=.02){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),mat(color));m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m}
 slab(380,24,0,0,0x343e43,.0);slab(24,380,0,0,0x343e43,.0);
 for(let i=-160;i<=160;i+=20){slab(8,8,i,0,0xe7d7a4,.09);slab(8,8,0,i,0xe7d7a4,.09)}
@@ -125,8 +151,17 @@ function applyGraphics(){
  renderer.setPixelRatio(Math.min(devicePixelRatio*resolutionScale,pixelCap));
  renderer.shadowMap.enabled=shadows && quality!=='low';
  sun.castShadow=renderer.shadowMap.enabled;
- sun.shadow.mapSize.set(quality==='high'?2048:1024,quality==='high'?2048:1024);
- scene.fog=fogEnabled?new THREE.Fog(0x91c9d0,quality==='low'?75:95,quality==='high'?340:270):null;
+ const shadowSize=quality==='high'?2048:quality==='medium'?1024:512;
+ sun.shadow.mapSize.set(shadowSize,shadowSize);
+ sun.intensity=quality==='high'?2.8:quality==='medium'?2.4:1.85;
+ renderer.toneMappingExposure=quality==='high'?1.22:quality==='medium'?1.12:1.0;
+ mediumScenery.visible=quality!=='low';
+ highScenery.visible=quality==='high';
+ const fogNear=quality==='low'?35:quality==='medium'?90:155;
+ const fogFar=quality==='low'?145:quality==='medium'?285:470;
+ scene.fog=fogEnabled?new THREE.Fog(0x91c9d0,fogNear,fogFar):null;
+ const note=document.querySelector('.settings-note');
+ if(note)note.textContent=quality==='low'?'LOW: shorter view distance, simpler lighting and no distant scenery for smoother play.':quality==='high'?'HIGH: longest view distance, layered islands and clouds, sharper shadows and brighter lighting.':'MEDIUM: balanced view distance, distant coastal islands and balanced shadows.';
 }
 function openSettings(from){settingsReturn=from;titleScreen.classList.add('hidden');pauseScreen.classList.add('hidden');settingsPanel.classList.remove('hidden');}
 document.querySelector('#open-settings').addEventListener('click',()=>openSettings('title'));
