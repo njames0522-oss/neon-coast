@@ -1,4 +1,4 @@
-name: Build Godot Neon Coast
+name: Build Godot Windows Neon Coast
 
 on:
   push:
@@ -26,19 +26,10 @@ jobs:
           cache: true
       - name: Validate project
         run: godot --headless --path godot --editor --quit
-      - name: Export browser build
-        run: |
-          mkdir -p build/web
-          godot --headless --path godot --export-release "Web" build/web/index.html
       - name: Export Windows build
         run: |
           mkdir -p build/windows
-          godot --headless --path godot --export-release "Windows Desktop" build/windows/NeonCoast.exe
-      - name: Upload browser build
-        uses: actions/upload-artifact@v4
-        with:
-          name: neon-coast-godot-web
-          path: build/web/
+          godot --headless --path godot --export-release "Windows Desktop" ../build/windows/NeonCoast.exe
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
