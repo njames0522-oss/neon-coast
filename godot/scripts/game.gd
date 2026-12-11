@@ -26,6 +26,9 @@ func _ready() -> void:
 	player = PLAYER_SCRIPT.new()
 	player.position = Vector3(0,0.1,18)
 	add_child(player)
+	# Keep the camera outside the player node so it remains active while the character is hidden in a vehicle.
+	player.camera_pivot.reparent(self)
+	player.camera_pivot.global_position = player.global_position + Vector3.UP * 1.45
 	car = VEHICLE_SCRIPT.new()
 	car.position = Vector3(3.5,0.1,13)
 	add_child(car)
@@ -40,6 +43,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not started or paused:
 		return
+	player.camera_pivot.global_position = (car.global_position if driving else player.global_position) + Vector3.UP * (1.4 if driving else 1.45)
 	var active_position: Vector3 = car.global_position if driving else player.global_position
 	if mission_active and not mission_done and active_position.distance_to(destination) < 7:
 		mission_done = true
@@ -58,6 +62,9 @@ func _process(_delta: float) -> void:
 	_update_destination_visibility()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if driving and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		player.camera_pivot.rotation.y -= event.relative.x * player.mouse_sensitivity
+		player.camera.rotation.x = clampf(player.camera.rotation.x - event.relative.y * player.mouse_sensitivity, -0.85, 0.55)
 	if event.is_action_pressed("pause") and started:
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
@@ -72,8 +79,6 @@ func _toggle_vehicle() -> void:
 	if driving:
 		driving = false
 		car.drive_enabled = false
-		player.camera_pivot.top_level = false
-		player.camera_pivot.position = Vector3(0,1.45,0)
 		player.visible = true
 		player.controls_enabled = true
 		player.global_position = car.global_position+car.global_transform.basis.x*2.2+Vector3.UP*0.2
@@ -87,7 +92,6 @@ func _toggle_vehicle() -> void:
 		player.visible = false
 		car.drive_enabled = true
 		car.speed = 0
-		player.camera_pivot.top_level = true
 		player.camera_pivot.global_position = car.global_position+Vector3.UP*1.4
 		player.camera_pivot.global_rotation.y = car.global_rotation.y
 
