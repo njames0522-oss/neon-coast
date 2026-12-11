@@ -28,6 +28,19 @@ jobs:
         run: cargo build --release --target wasm32-unknown-unknown
       - name: Generate JavaScript bindings
         run: wasm-bindgen --target web --out-dir public/pkg target/wasm32-unknown-unknown/release/neon_coast.wasm
+      - name: Set up Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+          cache: true
+      - name: Validate Godot project
+        run: godot --headless --path godot --editor --quit
+      - name: Export Godot browser game
+        run: |
+          mkdir -p public/godot
+          godot --headless --path godot --export-release "Web" ../public/godot/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
