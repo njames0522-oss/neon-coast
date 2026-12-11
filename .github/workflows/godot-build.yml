@@ -1,0 +1,46 @@
+name: Build Godot Neon Coast
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+          cache: true
+      - name: Validate project
+        run: godot --headless --path godot --editor --quit
+      - name: Export browser build
+        run: |
+          mkdir -p build/web
+          godot --headless --path godot --export-release "Web" build/web/index.html
+      - name: Export Windows build
+        run: |
+          mkdir -p build/windows
+          godot --headless --path godot --export-release "Windows Desktop" build/windows/NeonCoast.exe
+      - name: Upload browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-coast-godot-web
+          path: build/web/
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-coast-windows
+          path: build/windows/
